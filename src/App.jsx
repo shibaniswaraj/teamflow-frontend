@@ -1,0 +1,114 @@
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "./auth/useAuth";
+
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+
+import Projects from "./pages/Projects";
+import CreateProject from "./pages/CreateProject";
+import EditProject from "./pages/EditProject";
+import OpenProject from "./pages/OpenProject";
+
+import UserManagement from "./pages/UserManagement";
+import CreateUser from "./pages/CreateUser";
+
+import Settings from "./pages/Settings";
+import ChangePassword from "./pages/ChangePassword";
+
+import ProtectedLayout from "./layouts/ProtectedLayout";
+
+function App() {
+  const { auth } = useAuth();
+
+  // 🔒 BLOCK RENDER UNTIL AUTH IS RESOLVED
+  if (auth.loading) {
+    return null;
+  }
+
+  return (
+    <Routes>
+      {/* ================= PUBLIC ================= */}
+      <Route path="/login" element={<Login />} />
+
+      <Route
+        path="/change-password"
+        element={
+          auth.isAuthenticated ? (
+            <ChangePassword />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* ================= PROTECTED ================= */}
+      <Route
+        element={
+          auth.isAuthenticated ? (
+            <ProtectedLayout />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      >
+        {/* Common */}
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/settings" element={<Settings />} />
+
+        {/* Projects */}
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/projects/:projectId" element={<OpenProject />} />
+
+        <Route
+          path="/projects/create"
+          element={
+            auth.role === "ADMIN" || auth.role === "MANAGER" ? (
+              <CreateProject />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/projects/:projectId/edit"
+          element={
+            auth.role === "ADMIN" || auth.role === "MANAGER" ? (
+              <EditProject />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          }
+        />
+
+        {/* Users (ADMIN ONLY) */}
+        <Route
+          path="/users"
+          element={
+            auth.role === "ADMIN" ? (
+              <UserManagement />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/users/create"
+          element={
+            auth.role === "ADMIN" ? (
+              <CreateUser />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          }
+        />
+      </Route>
+
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
+
+export default App;
