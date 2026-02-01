@@ -1,5 +1,8 @@
 import { apiFetch } from "./apiClient";
 
+// ===============================
+// FETCH USERS (ADMIN – PAGINATED)
+// ===============================
 export async function fetchUsers(page = 0, size = 8) {
   const response = await apiFetch(`/users?page=${page}&size=${size}`);
 
@@ -11,6 +14,9 @@ export async function fetchUsers(page = 0, size = 8) {
   return response.json();
 }
 
+// ===============================
+// CREATE USER (ADMIN)
+// ===============================
 export async function createUser(payload) {
   const response = await apiFetch("/auth/users", {
     method: "POST",
@@ -19,12 +25,16 @@ export async function createUser(payload) {
   });
 
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Failed to create user");
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to create user");
+  }
 
   return data;
 }
 
-/* ✅ For project edit/create */
+// ===============================
+// FETCH MEMBERS (ADMIN / MANAGER)
+// ===============================
 export async function fetchMembers() {
   const response = await apiFetch("/users/members");
 
@@ -34,4 +44,47 @@ export async function fetchMembers() {
   }
 
   return response.json();
+}
+
+// ===============================
+// 🆕 GET USER BY ID (ADMIN – EDIT)
+// ===============================
+export async function getUserById(userId) {
+  const response = await apiFetch(`/users/${userId}`);
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error || "Failed to load user");
+  }
+
+  return response.json();
+}
+
+// ===============================
+// 🆕 UPDATE USER (ADMIN)
+// ===============================
+export async function updateUser(userId, payload) {
+  const response = await apiFetch(`/users/${userId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  // ❌ Do NOT blindly parse JSON (backend may throw 403/400 with empty body)
+  if (!response.ok) {
+    let message = "Failed to update user";
+
+    try {
+      const text = await response.text();
+      if (text) {
+        const json = JSON.parse(text);
+        message = json.error || message;
+      }
+    } catch (_) {}
+
+    throw new Error(message);
+  }
+
+  // ✅ success → backend already updated DB
+  return;
 }

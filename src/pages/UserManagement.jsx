@@ -13,15 +13,15 @@ import AddIcon from "@mui/icons-material/Add";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+
 import { useNavigate } from "react-router-dom";
-
-
 import { fetchUsers } from "../api/userApi";
 
 const PAGE_SIZE = 8;
 
 export default function UserManagement() {
-    const navigate = useNavigate();  
+  const navigate = useNavigate();
+
   const [users, setUsers] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -29,13 +29,14 @@ export default function UserManagement() {
 
   const scrollRef = useRef(null);
 
-  // 🔹 Load users from backend (REAL lazy loading)
+  // ===============================
+  // LOAD USERS (LAZY)
+  // ===============================
   const loadUsers = async (reset = false) => {
     if (loading) return;
     if (!hasMore && !reset) return;
 
     setLoading(true);
-
     const currentPage = reset ? 0 : page;
 
     try {
@@ -54,12 +55,16 @@ export default function UserManagement() {
     }
   };
 
-  // 🔹 Initial load
+  // ===============================
+  // INITIAL LOAD
+  // ===============================
   useEffect(() => {
     loadUsers(true);
   }, []);
 
-  // 🔹 Scroll detection
+  // ===============================
+  // SCROLL HANDLER
+  // ===============================
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -69,7 +74,9 @@ export default function UserManagement() {
     }
   };
 
-  // 🔹 Role color helper (UNCHANGED)
+  // ===============================
+  // ROLE COLOR
+  // ===============================
   const roleColor = (role) => {
     switch (role) {
       case "ADMIN":
@@ -89,21 +96,17 @@ export default function UserManagement() {
         fontWeight={700}
         color="white"
         mb={3}
-        sx={{ letterSpacing: 0.4 }}
       >
         User Management
       </Typography>
 
-      {/* Buttons */}
+      {/* Actions */}
       <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
         <Button
           startIcon={<AddIcon />}
           variant="outlined"
-          sx={{
-            color: "white",
-            borderColor: "rgba(255,255,255,0.4)",
-          }}
-            onClick={() => navigate("/users/create")}
+          sx={{ color: "white", borderColor: "rgba(255,255,255,0.4)" }}
+          onClick={() => navigate("/users/create")}
         >
           Add New User
         </Button>
@@ -111,10 +114,7 @@ export default function UserManagement() {
         <Button
           startIcon={<RefreshIcon />}
           variant="outlined"
-          sx={{
-            color: "white",
-            borderColor: "rgba(255,255,255,0.4)",
-          }}
+          sx={{ color: "white", borderColor: "rgba(255,255,255,0.4)" }}
           onClick={() => {
             setUsers([]);
             setPage(0);
@@ -126,15 +126,9 @@ export default function UserManagement() {
         </Button>
       </Box>
 
-      {/* Card */}
-      <Paper
-        sx={{
-          borderRadius: 3,
-          p: 2,
-          boxShadow: "0 16px 40px rgba(0,0,0,0.25)",
-        }}
-      >
-        {/* Header row */}
+      {/* Table */}
+      <Paper sx={{ borderRadius: 3, p: 2 }}>
+        {/* Header */}
         <Box
           sx={{
             display: "grid",
@@ -143,7 +137,6 @@ export default function UserManagement() {
             py: 1.5,
             fontWeight: 600,
             color: "#607D8B",
-            fontSize: 17,
           }}
         >
           <span>Sr No.</span>
@@ -153,7 +146,7 @@ export default function UserManagement() {
           <span style={{ textAlign: "right" }}>Actions</span>
         </Box>
 
-        {/* Scrollable list */}
+        {/* Body */}
         <Box
           ref={scrollRef}
           onScroll={handleScroll}
@@ -172,13 +165,12 @@ export default function UserManagement() {
                   px: 2,
                   py: 1.5,
                   borderTop: "1px dashed #E0E0E0",
-                  fontSize: 15,
                 }}
               >
                 <Typography>{index + 1}</Typography>
 
                 <Typography fontWeight={500}>
-                  {user.name || "—"}
+                  {user.name}
                 </Typography>
 
                 <Typography color="text.secondary">
@@ -197,10 +189,16 @@ export default function UserManagement() {
                 />
 
                 <Box sx={{ textAlign: "right" }}>
-                  <IconButton sx={{ color: "#5E35B1" }}>
+                  {/* ✏️ EDIT */}
+                  <IconButton
+                    sx={{ color: "#5E35B1" }}
+                    onClick={() => navigate(`/users/${user.id}/edit`)}
+                  >
                     <EditOutlinedIcon />
                   </IconButton>
-                  <IconButton sx={{ color: "#5E35B1" }}>
+
+                  {/* 🗑 DELETE (future) */}
+                  <IconButton sx={{ color: "#9E9E9E" }} disabled>
                     <DeleteOutlineIcon />
                   </IconButton>
                 </Box>

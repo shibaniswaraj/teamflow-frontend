@@ -11,18 +11,20 @@ import OpenProject from "./pages/OpenProject";
 
 import UserManagement from "./pages/UserManagement";
 import CreateUser from "./pages/CreateUser";
+import EditUser from "./pages/EditUser";
 
 import Settings from "./pages/Settings";
 import ChangePassword from "./pages/ChangePassword";
 
-import ProtectedLayout from "./layouts/ProtectedLayout";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+
+import ProtectedLayout from "./layouts/ProtectedLayout";
 
 function App() {
   const { auth } = useAuth();
 
-  // 🔄 Wait until auth is resolved
+  // 🔄 wait until auth is resolved
   if (auth.loading) {
     return null;
   }
@@ -61,29 +63,9 @@ function App() {
 
         {/* ================= PROJECTS ================= */}
         <Route path="/projects" element={<Projects />} />
+        <Route path="/projects/create" element={<CreateProject />} />
         <Route path="/projects/:projectId" element={<OpenProject />} />
-
-        <Route
-          path="/projects/create"
-          element={
-            auth.role === "ADMIN" || auth.role === "MANAGER" ? (
-              <CreateProject />
-            ) : (
-              <Navigate to="/dashboard" replace />
-            )
-          }
-        />
-
-        <Route
-          path="/projects/:projectId/edit"
-          element={
-            auth.role === "ADMIN" || auth.role === "MANAGER" ? (
-              <EditProject />
-            ) : (
-              <Navigate to="/dashboard" replace />
-            )
-          }
-        />
+        <Route path="/projects/:projectId/edit" element={<EditProject />} />
 
         {/* ================= USERS (ADMIN ONLY) ================= */}
         <Route
@@ -102,6 +84,17 @@ function App() {
           element={
             auth.role === "ADMIN" ? (
               <CreateUser />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/users/:id/edit"
+          element={
+            auth.role === "ADMIN" ? (
+              <EditUser />
             ) : (
               <Navigate to="/dashboard" replace />
             )
