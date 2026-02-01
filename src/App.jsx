@@ -16,6 +16,8 @@ import Settings from "./pages/Settings";
 import ChangePassword from "./pages/ChangePassword";
 
 import ProtectedLayout from "./layouts/ProtectedLayout";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   const { auth } = useAuth();
@@ -29,6 +31,8 @@ function App() {
     <Routes>
       {/* ================= PUBLIC ================= */}
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route
         path="/change-password"

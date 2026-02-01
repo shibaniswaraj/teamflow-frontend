@@ -5,8 +5,7 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { useAuth } from "../auth/useAuth";
 
-import { useNavigate } from "react-router-dom";
-
+import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
 import { loginUser } from "../api/authApi";
 import logo from "../assets/logo.png";
@@ -18,8 +17,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-    const navigate = useNavigate();
-    const { login } = useAuth();
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,16 +28,11 @@ export default function Login() {
     try {
       const data = await loginUser(email, password);
 
-      console.log("Login success:", data);
-
-      // data.firstLogin
-      // data.role
       login(data.role);
+
       if (data.firstLogin) {
-        // later: navigate to change-password
-       navigate("/change-password");
+        navigate("/change-password");
       } else {
-        // later: navigate to dashboard
         navigate("/dashboard");
       }
     } catch (err) {
@@ -112,35 +106,49 @@ export default function Login() {
               required
             />
 
-         <TextField
-          label="Password"
-          type={showPassword ? "text" : "password"}
-          fullWidth
-          margin="normal"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  edge="end"
-                >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            ),
-          }}
-        />
+            <TextField
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              fullWidth
+              margin="normal"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      edge="end"
+                    >
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
 
+            {/* 🔑 FORGOT PASSWORD */}
+            <Box sx={{ textAlign: "right", mt: 1 }}>
+              <Link
+                to="/forgot-password"
+                style={{
+                  fontSize: 14,
+                  color: "#5E35B1",
+                  textDecoration: "none",
+                  fontWeight: 500,
+                }}
+              >
+                Forgot password?
+              </Link>
+            </Box>
 
             <Button
               type="submit"
               variant="contained"
               fullWidth
               disabled={loading}
-              sx={{ mt: 2 }}
+              sx={{ mt: 3 }}
             >
               {loading ? "Signing in..." : "Sign In"}
             </Button>
