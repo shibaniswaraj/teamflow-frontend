@@ -41,7 +41,6 @@ export default function Projects() {
 
     try {
       const data = await fetchProjects(currentPage, PAGE_SIZE);
-
       const content = Array.isArray(data.content) ? data.content : [];
 
       setProjects((prev) =>
@@ -57,12 +56,10 @@ export default function Projects() {
     }
   };
 
-  // 🔹 Initial load
   useEffect(() => {
     loadProjects(true);
   }, []);
 
-  // 🔹 Scroll detection
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -83,16 +80,25 @@ export default function Projects() {
       {(auth.role === "ADMIN" || auth.role === "MANAGER") && (
         <Button
           startIcon={<AddIcon />}
-          variant="outlined"
+          variant="contained"
           sx={{
-            color: "white",
-            borderColor: "rgba(255,255,255,0.4)",
+            background: "linear-gradient(135deg, #4FC3F7, #29B6F6)",
+            color: "#0B0F14",
+            fontWeight: 700,
+            px: 2.5,          // 👈 controls width (shorter)
+            py: 0.8,
             mb: 2,
+            borderRadius: 999, // 👈 pill-shaped
+            textTransform: "none",
+            "&:hover": {
+              background: "linear-gradient(135deg, #81D4FA, #4FC3F7)",
+            },
           }}
           onClick={() => navigate("/projects/create")}
         >
           Create New Project
         </Button>
+
       )}
 
       {/* ================= TABLE ================= */}
@@ -100,7 +106,8 @@ export default function Projects() {
         sx={{
           borderRadius: 3,
           p: 2,
-          boxShadow: "0 16px 40px rgba(0,0,0,0.25)",
+          backgroundColor: "#121417",
+          boxShadow: "0 16px 40px rgba(0,0,0,0.6)",
         }}
       >
         {/* -------- Header Row -------- */}
@@ -111,11 +118,12 @@ export default function Projects() {
               auth.role === "ADMIN"
                 ? "60px 3fr 3fr 2fr 1fr"
                 : "60px 4fr 2fr 1fr",
-            fontWeight: 600,
+            fontWeight: 700,
             px: 2,
             py: 1.5,
-            color: "#607D8B",
-            fontSize: 17,
+            color: "#64B5F6",
+            fontSize: 16,
+            borderBottom: "1px solid rgba(255,255,255,0.15)",
           }}
         >
           <span>Sr. No</span>
@@ -145,20 +153,34 @@ export default function Projects() {
                     : "60px 4fr 2fr 1fr",
                 px: 2,
                 py: 1.5,
-                borderTop: "1px dashed #E0E0E0",
+                borderBottom: "1px dashed rgba(255,255,255,0.15)",
                 fontSize: 15,
+                color: "white",
               }}
             >
-              <span>{index + 1}</span>
-              <span>{p.name}</span>
-              {auth.role === "ADMIN" && <span>{p.managerName}</span>}
-              <span>{p.memberCount}</span>
+              <span style={{ color: "#80CBC4" }}>
+                {index + 1}
+              </span>
+
+              <span style={{ color: "#A5D6A7", fontWeight: 600 }}>
+                {p.name}
+              </span>
+
+              {auth.role === "ADMIN" && (
+                <span style={{ color: "#B39DDB" }}>
+                  {p.managerName}
+                </span>
+              )}
+
+              <span style={{ color: "#4FC3F7" }}>
+                {p.memberCount}
+              </span>
 
               <Box sx={{ textAlign: "right" }}>
                 {/* OPEN */}
                 <IconButton
                   onClick={() => navigate(`/projects/${p.id}`)}
-                  sx={{ color: "#1976D2" }}
+                  sx={{ color: "#4FC3F7" }}
                 >
                   <OpenInNewIcon />
                 </IconButton>
@@ -167,7 +189,7 @@ export default function Projects() {
                 {(auth.role === "ADMIN" || auth.role === "MANAGER") && (
                   <IconButton
                     onClick={() => navigate(`/projects/${p.id}/edit`)}
-                    sx={{ color: "#5E35B1" }}
+                    sx={{ color: "#FFB74D" }}
                   >
                     <EditOutlinedIcon />
                   </IconButton>
@@ -179,7 +201,7 @@ export default function Projects() {
           {/* -------- Loader -------- */}
           {loading && (
             <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
-              <CircularProgress size={28} />
+              <CircularProgress size={28} sx={{ color: "#4FC3F7" }} />
             </Box>
           )}
         </Box>

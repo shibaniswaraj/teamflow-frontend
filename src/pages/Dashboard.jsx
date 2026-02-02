@@ -1,24 +1,24 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
+import { useAuth } from "../auth/useAuth";
+import AdminDashboard from "../components/dashboard/AdminDashboard";
+import ManagerDashboard from "../components/dashboard/ManagerDashboard";
+import MemberDashboard from "../components/dashboard/MemberDashboard";
+import { DASHBOARD_COLORS as C } from "../theme/dashboardTheme";
 
 export default function Dashboard() {
+  const { auth } = useAuth();
+
   return (
     <Box
       sx={{
-        padding: 4,
-        color: "white",
+        minHeight: "100vh",
+        background: C.bg,
+        p: 4,
       }}
     >
-      <Typography variant="h4" fontWeight={600} gutterBottom>
-        Dashboard
-      </Typography>
-
-      <Typography variant="body1">
-        You are successfully logged in 🎉
-      </Typography>
-
-      <Typography variant="body2" sx={{ mt: 2, opacity: 0.8 }}>
-        This is a temporary dashboard. Real widgets will be added later.
-      </Typography>
+      {auth.role === "ADMIN" && <AdminDashboard />}
+      {auth.role === "MANAGER" && <ManagerDashboard />}
+      {auth.role === "MEMBER" && <MemberDashboard />}
     </Box>
   );
 }

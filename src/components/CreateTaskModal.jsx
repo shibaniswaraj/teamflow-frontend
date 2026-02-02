@@ -9,6 +9,8 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { createTask, updateTask } from "../api/taskApi";
+import { TASK_STATUS, STATUS_LABELS } from "../constants/taskStatus";
+import { useAuth } from "../auth/useAuth";
 
 export default function CreateTaskModal({
   open,
@@ -16,31 +18,31 @@ export default function CreateTaskModal({
   projectId,
   members,
   onCreated,
-  task // 👈 present = edit mode
+  task
 }) {
+  const { auth } = useAuth();
+
   const isEdit = Boolean(task);
+  const isReadOnly = auth.role === "ADMIN" || auth.role === "MEMBER";
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [assignedUserId, setAssignedUserId] = useState("");
-
-  // ✅ validation state
+  const [status, setStatus] = useState("TODO");
   const [titleError, setTitleError] = useState(false);
 
-  // ✅ FIX: sync state when editing a task
   useEffect(() => {
     if (task) {
       setTitle(task.title || "");
       setDescription(task.description || "");
       setAssignedUserId(task.assignedUserId || "");
+      setStatus(task.status || "TODO");
     } else {
-      // create mode → reset
       setTitle("");
       setDescription("");
       setAssignedUserId("");
+      setStatus("TODO");
     }
-
-    // reset validation every open
     setTitleError(false);
   }, [task, open]);
 
@@ -53,7 +55,8 @@ export default function CreateTaskModal({
     const payload = {
       title,
       description,
-      assignedUserId: assignedUserId || null
+      assignedUserId,
+      status
     };
 
     const result = isEdit
@@ -65,13 +68,9 @@ export default function CreateTaskModal({
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-    >
+    <Dialog open={open} onClose={onClose} fullWidth>
       <DialogTitle>
-        {isEdit ? "Edit Task" : "Create Task"}
+        {isReadOnly ? "View Task" : isEdit ? "Edit Task" : "Create Task"}
       </DialogTitle>
 
       <DialogContent>
@@ -81,12 +80,10 @@ export default function CreateTaskModal({
           required
           margin="normal"
           value={title}
+          disabled={isReadOnly}
           error={titleError}
           helperText={titleError ? "Title is required" : ""}
-          onChange={e => {
-            setTitle(e.target.value);
-            if (titleError) setTitleError(false);
-          }}
+          onChange={e => setTitle(e.target.value)}
         />
 
         <TextField
@@ -96,6 +93,7 @@ export default function CreateTaskModal({
           rows={3}
           margin="normal"
           value={description}
+          disabled={isReadOnly}
           onChange={e => setDescription(e.target.value)}
         />
 
@@ -105,9 +103,9 @@ export default function CreateTaskModal({
           fullWidth
           margin="normal"
           value={assignedUserId}
+          disabled={isReadOnly}
           onChange={e => setAssignedUserId(e.target.value)}
         >
-          <MenuItem value="">Unassigned (Backlog)</MenuItem>
           {members.map(m => (
             <MenuItem key={m.id} value={m.id}>
               {m.name}
@@ -115,11 +113,29 @@ export default function CreateTaskModal({
           ))}
         </TextField>
 
-        <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
-          <Button variant="contained" onClick={handleSubmit}>
-            {isEdit ? "Save Changes" : "Create"}
-          </Button>
-        </Box>
+        <TextField
+          select
+          label="Status"
+          fullWidth
+          margin="normal"
+          value={status}
+          disabled={isReadOnly}
+          onChange={e => setStatus(e.target.value)}
+        >
+          {TASK_STATUS.map(s => (
+            <MenuItem key={s} value={s}>
+              {STATUS_LABELS[s]}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        {!isReadOnly && (
+          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
+            <Button variant="contained" onClick={handleSubmit}>
+              {isEdit ? "Save Changes" : "Create"}
+            </Button>
+          </Box>
+        )}
       </DialogContent>
     </Dialog>
   );

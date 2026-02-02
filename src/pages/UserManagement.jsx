@@ -5,7 +5,6 @@ import {
   Button,
   Paper,
   IconButton,
-  Chip,
   CircularProgress,
 } from "@mui/material";
 
@@ -13,15 +12,15 @@ import AddIcon from "@mui/icons-material/Add";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+
 import { useNavigate } from "react-router-dom";
-
-
 import { fetchUsers } from "../api/userApi";
 
 const PAGE_SIZE = 8;
 
 export default function UserManagement() {
-    const navigate = useNavigate();  
+  const navigate = useNavigate();
+
   const [users, setUsers] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -29,37 +28,37 @@ export default function UserManagement() {
 
   const scrollRef = useRef(null);
 
-  // 🔹 Load users from backend (REAL lazy loading)
+  // ===============================
+  // LOAD USERS (LAZY LOADING)
+  // ===============================
   const loadUsers = async (reset = false) => {
     if (loading) return;
     if (!hasMore && !reset) return;
 
     setLoading(true);
-
     const currentPage = reset ? 0 : page;
 
     try {
       const data = await fetchUsers(currentPage, PAGE_SIZE);
+      const content = Array.isArray(data.content) ? data.content : [];
 
       setUsers((prev) =>
-        reset ? data.content : [...prev, ...data.content]
+        reset ? content : [...prev, ...content]
       );
 
       setHasMore(!data.last);
       setPage(currentPage + 1);
     } catch (err) {
-      console.error(err.message);
+      console.error("Failed to load users:", err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // 🔹 Initial load
   useEffect(() => {
     loadUsers(true);
   }, []);
 
-  // 🔹 Scroll detection
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -69,51 +68,49 @@ export default function UserManagement() {
     }
   };
 
-  // 🔹 Role color helper (UNCHANGED)
-  const roleColor = (role) => {
-    switch (role) {
-      case "ADMIN":
-        return { bg: "#EDE7F6", text: "#5E35B1" };
-      case "MANAGER":
-        return { bg: "#E3F2FD", text: "#1565C0" };
-      default:
-        return { bg: "#E8F5E9", text: "#2E7D32" };
-    }
-  };
-
   return (
     <Box>
-      {/* Heading */}
-      <Typography
-        variant="h4"
-        fontWeight={700}
-        color="white"
-        mb={3}
-        sx={{ letterSpacing: 0.4 }}
-      >
+      {/* ================= HEADER ================= */}
+      <Typography variant="h4" fontWeight={700} color="white" mb={3}>
         User Management
       </Typography>
 
-      {/* Buttons */}
+      {/* ================= ACTION BUTTONS ================= */}
       <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
         <Button
           startIcon={<AddIcon />}
-          variant="outlined"
+          variant="contained"
           sx={{
-            color: "white",
-            borderColor: "rgba(255,255,255,0.4)",
+            background: "linear-gradient(135deg, #4FC3F7, #29B6F6)",
+            color: "#0B0F14",
+            fontWeight: 700,
+            px: 2.5,
+            py: 0.8,
+            borderRadius: 999,
+            textTransform: "none",
+            "&:hover": {
+              background: "linear-gradient(135deg, #81D4FA, #4FC3F7)",
+            },
           }}
-            onClick={() => navigate("/users/create")}
+          onClick={() => navigate("/users/create")}
         >
           Add New User
         </Button>
 
         <Button
           startIcon={<RefreshIcon />}
-          variant="outlined"
+          variant="contained"
           sx={{
-            color: "white",
-            borderColor: "rgba(255,255,255,0.4)",
+            background: "linear-gradient(135deg, #FFB74D, #FFA726)",
+            color: "#0B0F14",
+            fontWeight: 700,
+            px: 2.5,
+            py: 0.8,
+            borderRadius: 999,
+            textTransform: "none",
+            "&:hover": {
+              background: "linear-gradient(135deg, #FFD180, #FFB74D)",
+            },
           }}
           onClick={() => {
             setUsers([]);
@@ -126,91 +123,108 @@ export default function UserManagement() {
         </Button>
       </Box>
 
-      {/* Card */}
+      {/* ================= TABLE ================= */}
       <Paper
         sx={{
           borderRadius: 3,
           p: 2,
-          boxShadow: "0 16px 40px rgba(0,0,0,0.25)",
+          backgroundColor: "#121417",
+          boxShadow: "0 16px 40px rgba(0,0,0,0.6)",
         }}
       >
-        {/* Header row */}
+        {/* -------- Header Row -------- */}
         <Box
           sx={{
             display: "grid",
             gridTemplateColumns: "60px 2fr 3fr 2fr 1fr",
+            fontWeight: 700,
             px: 2,
             py: 1.5,
-            fontWeight: 600,
-            color: "#607D8B",
-            fontSize: 17,
+            color: "#64B5F6",
+            fontSize: 16,
+            borderBottom: "1px solid rgba(255,255,255,0.15)",
           }}
         >
-          <span>Sr No.</span>
+          <span>Sr. No</span>
           <span>Name</span>
           <span>Email</span>
           <span>Role</span>
           <span style={{ textAlign: "right" }}>Actions</span>
         </Box>
 
-        {/* Scrollable list */}
+        {/* -------- Scrollable Body -------- */}
         <Box
           ref={scrollRef}
           onScroll={handleScroll}
-          sx={{ maxHeight: 8 * 64, overflowY: "auto" }}
+          sx={{
+            maxHeight: 8 * 64,
+            overflowY: "auto",
+          }}
         >
-          {users.map((user, index) => {
-            const colors = roleColor(user.role);
+          {users.map((u, index) => (
+            <Box
+              key={u.id}
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "60px 2fr 3fr 2fr 1fr",
+                px: 2,
+                py: 1.5,
+                borderBottom: "1px dashed rgba(255,255,255,0.15)",
+                fontSize: 15,
+                color: "white",
+              }}
+            >
+              <span style={{ color: "#80CBC4" }}>
+                {index + 1}
+              </span>
 
-            return (
-              <Box
-                key={user.id}
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: "60px 2fr 3fr 2fr 1fr",
-                  alignItems: "center",
-                  px: 2,
-                  py: 1.5,
-                  borderTop: "1px dashed #E0E0E0",
-                  fontSize: 15,
+              <span style={{ color: "#A5D6A7", fontWeight: 600 }}>
+                {u.name}
+              </span>
+
+              <span style={{ color: "#B0BEC5" }}>
+                {u.email}
+              </span>
+
+              <span
+                style={{
+                  color:
+                    u.role === "ADMIN"
+                      ? "#CE93D8"
+                      : u.role === "MANAGER"
+                      ? "#4FC3F7"
+                      : "#81C784",
                 }}
               >
-                <Typography>{index + 1}</Typography>
+                {u.role}
+              </span>
 
-                <Typography fontWeight={500}>
-                  {user.name || "—"}
-                </Typography>
+              <Box sx={{ textAlign: "right" }}>
+                {/* EDIT */}
+                <IconButton
+                  onClick={() => navigate(`/users/${u.id}/edit`)}
+                  sx={{ color: "#FFB74D" }}
+                >
+                  <EditOutlinedIcon />
+                </IconButton>
 
-                <Typography color="text.secondary">
-                  {user.email}
-                </Typography>
-
-                <Chip
-                  label={user.role}
-                  size="small"
-                  sx={{
-                    backgroundColor: colors.bg,
-                    color: colors.text,
-                    fontWeight: 500,
-                    width: "fit-content",
-                  }}
-                />
-
-                <Box sx={{ textAlign: "right" }}>
-                  <IconButton sx={{ color: "#5E35B1" }}>
-                    <EditOutlinedIcon />
-                  </IconButton>
-                  <IconButton sx={{ color: "#5E35B1" }}>
+                {/* DELETE (future-safe) */}
+                {/* {u.role === "MANAGER" && (
+                  <IconButton
+                    sx={{ color: "#EF5350" }}
+                    onClick={() => navigate(`/users/${u.id}/delete`)}
+                  >
                     <DeleteOutlineIcon />
                   </IconButton>
-                </Box>
+                )} */}
               </Box>
-            );
-          })}
+            </Box>
+          ))}
 
+          {/* -------- Loader -------- */}
           {loading && (
             <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
-              <CircularProgress size={28} />
+              <CircularProgress size={28} sx={{ color: "#4FC3F7" }} />
             </Box>
           )}
         </Box>

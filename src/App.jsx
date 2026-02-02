@@ -11,24 +11,26 @@ import OpenProject from "./pages/OpenProject";
 
 import UserManagement from "./pages/UserManagement";
 import CreateUser from "./pages/CreateUser";
+import EditUser from "./pages/EditUser";
 
 import Settings from "./pages/Settings";
 import ChangePassword from "./pages/ChangePassword";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 import ProtectedLayout from "./layouts/ProtectedLayout";
 
 function App() {
   const { auth } = useAuth();
 
-  // 🔄 Wait until auth is resolved
-  if (auth.loading) {
-    return null;
-  }
+  if (auth.loading) return null;
 
   return (
     <Routes>
       {/* ================= PUBLIC ================= */}
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route
         path="/change-password"
@@ -55,7 +57,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/settings" element={<Settings />} />
 
-        {/* ================= PROJECTS ================= */}
+        {/* PROJECTS */}
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:projectId" element={<OpenProject />} />
 
@@ -81,7 +83,7 @@ function App() {
           }
         />
 
-        {/* ================= USERS (ADMIN ONLY) ================= */}
+        {/* USERS (ADMIN ONLY) */}
         <Route
           path="/users"
           element={
@@ -103,9 +105,20 @@ function App() {
             )
           }
         />
+
+        <Route
+          path="/users/:id/edit"
+          element={
+            auth.role === "ADMIN" ? (
+              <EditUser />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          }
+        />
       </Route>
 
-      {/* ================= FALLBACK ================= */}
+      {/* FALLBACK */}
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );

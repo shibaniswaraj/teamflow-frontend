@@ -45,3 +45,41 @@ export async function changePassword(payload) {
 
   return response.json();
 }
+
+/* ===============================
+   FORGOT PASSWORD
+================================ */
+export async function forgotPassword(email) {
+  const response = await apiFetch("/auth/forgot-password", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!response.ok) {
+    throw new Error("This email is not registered.");
+  }
+
+  return response.json();
+}
+
+/* ===============================
+   RESET PASSWORD (TOKEN)
+================================ */
+export async function resetPassword(payload) {
+  const response = await apiFetch("/auth/reset-password", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error("Password reset failed");
+  }
+
+  return response.json();
+}

@@ -38,3 +38,9 @@ export async function moveTaskStatus(taskId, payload) {
   if (!res.ok) throw new Error("Failed to move task");
   return res.json();
 }
+
+export async function fetchBacklogTasks() {
+  const res = await apiFetch("/tasks/backlog");
+  if (!res.ok) throw new Error("Failed to fetch backlog tasks");
+  return res.json();
+}

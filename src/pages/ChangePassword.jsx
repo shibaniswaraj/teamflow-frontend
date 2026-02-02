@@ -21,16 +21,36 @@ export default function ChangePassword() {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [showOld, setShowOld] = useState(false);
-const [showNew, setShowNew] = useState(false);
-const [showConfirm, setShowConfirm] = useState(false);
 
+  const [error, setError] = useState("");
+
+  const [showOld, setShowOld] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
+    // ✅ Email validation
+    if (!email.trim()) {
+      setError("Email is required");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError("Invalid email format");
+      return;
+    }
+
+    // ✅ Password length validation
+    if (newPassword.length < 8) {
+      setError("New password must be at least 8 characters");
+      return;
+    }
+
+    // ✅ Confirm password check
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match");
       return;
@@ -46,7 +66,7 @@ const [showConfirm, setShowConfirm] = useState(false);
 
       navigate("/login");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Failed to change password");
     }
   };
 
@@ -75,6 +95,7 @@ const [showConfirm, setShowConfirm] = useState(false);
         )}
 
         <Box component="form" onSubmit={handleSubmit}>
+          {/* EMAIL */}
           <TextField
             label="Email"
             fullWidth
@@ -83,47 +104,50 @@ const [showConfirm, setShowConfirm] = useState(false);
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-            <TextField
-                label="Temporary Password"
-                type={showOld ? "text" : "password"}
-                fullWidth
-                required
-                margin="normal"
-                value={oldPassword}
-                onChange={(e) => setOldPassword(e.target.value)}
-                InputProps={{
-                    endAdornment: (
-                    <InputAdornment position="end">
-                        <IconButton onClick={() => setShowOld(!showOld)}>
-                        {showOld ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                    </InputAdornment>
-                    ),
-                }}
-            />
 
+          {/* TEMP PASSWORD */}
+          <TextField
+            label="Old Password"
+            type={showOld ? "text" : "password"}
+            fullWidth
+            required
+            margin="normal"
+            value={oldPassword}
+            onChange={(e) => setOldPassword(e.target.value)}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton onClick={() => setShowOld(!showOld)}>
+                    {showOld ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
 
-        <TextField
+          {/* NEW PASSWORD */}
+          <TextField
             label="New Password"
             type={showNew ? "text" : "password"}
             fullWidth
             required
             margin="normal"
             value={newPassword}
+            helperText="Minimum 8 characters"
             onChange={(e) => setNewPassword(e.target.value)}
             InputProps={{
-                endAdornment: (
+              endAdornment: (
                 <InputAdornment position="end">
-                    <IconButton onClick={() => setShowNew(!showNew)}>
+                  <IconButton onClick={() => setShowNew(!showNew)}>
                     {showNew ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
+                  </IconButton>
                 </InputAdornment>
-                ),
+              ),
             }}
-            />
+          />
 
-
-         <TextField
+          {/* CONFIRM PASSWORD */}
+          <TextField
             label="Confirm New Password"
             type={showConfirm ? "text" : "password"}
             fullWidth
@@ -132,16 +156,15 @@ const [showConfirm, setShowConfirm] = useState(false);
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             InputProps={{
-                endAdornment: (
+              endAdornment: (
                 <InputAdornment position="end">
-                    <IconButton onClick={() => setShowConfirm(!showConfirm)}>
+                  <IconButton onClick={() => setShowConfirm(!showConfirm)}>
                     {showConfirm ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
+                  </IconButton>
                 </InputAdornment>
-                ),
+              ),
             }}
-        />
-
+          />
 
           <Button
             type="submit"

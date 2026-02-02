@@ -13,7 +13,7 @@ import {
 import { useParams, useNavigate } from "react-router-dom";
 
 import { fetchProjectById, updateProject } from "../api/projectApi";
-import { fetchMembers } from "../api/userApi";
+import { fetchMembers, fetchUsers } from "../api/userApi";
 import { useAuth } from "../auth/useAuth";
 
 export default function EditProject() {
@@ -23,21 +23,30 @@ export default function EditProject() {
 
   const [name, setName] = useState("");
   const [managerId, setManagerId] = useState("");
-  const [members, setMembers] = useState([]);
+
+  const [managers, setManagers] = useState([]);   // ADMIN
+  const [members, setMembers] = useState([]);     // MANAGER
   const [selectedMembers, setSelectedMembers] = useState([]);
+
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadProject() {
       try {
-        // 🔹 Load project
         const project = await fetchProjectById(projectId);
 
-        setName(project.name);
+        setName(project.name || "");
         setManagerId(project.managerId || "");
         setSelectedMembers(project.memberIds || []);
 
-        // 🔹 MANAGER can edit members → fetch MEMBER list
+        // 👑 ADMIN → load managers
+        if (auth.role === "ADMIN") {
+          const res = await fetchUsers(0, 100);
+          setManagers(res.content.filter(u => u.role === "MANAGER"));
+        }
+
+        // 🧑‍💼 MANAGER → load members
         if (auth.role === "MANAGER") {
           const memberList = await fetchMembers();
           setMembers(memberList);
@@ -52,18 +61,36 @@ export default function EditProject() {
     loadProject();
   }, [projectId, auth.role]);
 
-  const handleSave = async () => {
-    try {
-      const payload = {
-        name,
-      };
+  // ===============================
+  // VALIDATION
+  // ===============================
+  const validate = () => {
+    const newErrors = {};
 
-      // 👑 ADMIN can reassign manager
+    if (!name.trim()) {
+      newErrors.name = "Project name is required";
+    } else if (/^\d/.test(name)) {
+      newErrors.name = "Project name must not start with a number";
+    }
+
+    if (auth.role === "ADMIN" && !managerId) {
+      newErrors.managerId = "Project manager is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSave = async () => {
+    if (!validate()) return;
+
+    try {
+      const payload = { name };
+
       if (auth.role === "ADMIN") {
         payload.managerId = managerId;
       }
 
-      // 🧑‍💼 MANAGER can update members
       if (auth.role === "MANAGER") {
         payload.memberIds = selectedMembers;
       }
@@ -84,17 +111,48 @@ export default function EditProject() {
           Edit Project
         </Typography>
 
-        {/* Project name */}
+        {/* Project Name */}
         <TextField
           label="Project Name"
           fullWidth
           required
           value={name}
+          error={!!errors.name}
+          helperText={errors.name}
           onChange={(e) => setName(e.target.value)}
           sx={{ mb: 3 }}
         />
 
-        {/* MANAGER → member multi-select */}
+        {/* 👑 ADMIN → Manager dropdown (NAME ONLY) */}
+        {auth.role === "ADMIN" && (
+          <>
+            <Typography variant="subtitle2" mb={1}>
+              Project Manager
+            </Typography>
+
+            <Select
+              fullWidth
+              value={managerId}
+              error={!!errors.managerId}
+              onChange={(e) => setManagerId(e.target.value)}
+              sx={{ mb: 1 }}
+            >
+              {managers.map((m) => (
+                <MenuItem key={m.id} value={m.id}>
+                  {m.name}
+                </MenuItem>
+              ))}
+            </Select>
+
+            {errors.managerId && (
+              <Typography color="error" variant="caption">
+                {errors.managerId}
+              </Typography>
+            )}
+          </>
+        )}
+
+        {/* 🧑‍💼 MANAGER → Members multi-select */}
         {auth.role === "MANAGER" && (
           <>
             <Typography variant="subtitle2" mb={1}>
@@ -116,10 +174,7 @@ export default function EditProject() {
               {members.map((member) => (
                 <MenuItem key={member.id} value={member.id}>
                   <Checkbox checked={selectedMembers.includes(member.id)} />
-                  <ListItemText
-                    primary={member.name}
-                    secondary={member.email}
-                  />
+                  <ListItemText primary={member.name} />
                 </MenuItem>
               ))}
             </Select>

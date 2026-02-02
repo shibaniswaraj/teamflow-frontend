@@ -85,7 +85,7 @@ export default function OpenProject() {
       />
 
       <Stack direction="row" spacing={2} justifyContent="flex-end" sx={{ px: 2, mb: 2 }}>
-        <Button variant="outlined">Backlog</Button>
+        
 
         {auth.role === "MANAGER" && (
           <Button

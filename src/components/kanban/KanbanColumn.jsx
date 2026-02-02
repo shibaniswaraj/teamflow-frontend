@@ -4,6 +4,8 @@ import TaskCard from "./TaskCard";
 import { STATUS_LABELS } from "../../constants/taskStatus";
 
 export default function KanbanColumn({ status, tasks, onEdit }) {
+  const isEmpty = tasks.length === 0;
+
   return (
     <Droppable droppableId={status}>
       {provided => (
@@ -15,10 +17,19 @@ export default function KanbanColumn({ status, tasks, onEdit }) {
             background: "#1E1F21",
             borderRadius: 2,
             p: 1.5,
-            minHeight: 320   // 👈 slightly taller = better balance
+
+            // 👇 KEY CHANGE
+            minHeight: isEmpty ? 140 : 320,
+
+            transition: "min-height 0.25s ease", // smooth resize
           }}
         >
-          <Typography fontSize={13} fontWeight={700} color="#B0BEC5" mb={1}>
+          <Typography
+            fontSize={13}
+            fontWeight={700}
+            color="#B0BEC5"
+            mb={isEmpty ? 0.5 : 1}
+          >
             {STATUS_LABELS[status]} ({tasks.length})
           </Typography>
 
